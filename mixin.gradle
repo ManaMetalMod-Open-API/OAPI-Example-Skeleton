@@ -25,23 +25,23 @@ runServer {
 def outSrgFile = "${tasks.compileJava.temporaryDir}/outSrg.srg"
 def outRefMapFile = "${tasks.compileJava.temporaryDir}/mixins.${modId}.refmap.json"
 
-jar {
-    manifest {
-        attributes (
-                'TweakClass': 'org.spongepowered.asm.launch.MixinTweaker',
-                'MixinConfigs': "mixins.${modId}.json",
-                'ForceLoadAsMod': 'true',
-                'FMLCorePluginContainsFMLMod': 'true',
-        )
-    }
-
-    from outRefMapFile;
-}
-
-tasks.compileJava.options.compilerArgs += ["-AreobfSrgFile=${tasks.reobf.srg}", "-AoutSrgFile=${outSrgFile}", "-AoutRefMapFile=${outRefMapFile}"];
-
-reobf {
-    addExtraSrgFile outSrgFile
-}
+//jar {
+//    manifest {
+//        attributes (
+//                'TweakClass': 'org.spongepowered.asm.launch.MixinTweaker',
+//                'MixinConfigs': "mixins.${modId}.json",
+//                'ForceLoadAsMod': 'true',
+//                'FMLCorePluginContainsFMLMod': 'true',
+//        )
+//    }
+//
+//    from outRefMapFile;
+//}
+//
+//tasks.compileJava.options.compilerArgs += ["-AreobfSrgFile=${tasks.reobf.srg}", "-AoutSrgFile=${outSrgFile}", "-AoutRefMapFile=${outRefMapFile}"];
+//
+//reobf {
+//    addExtraSrgFile outSrgFile
+//}
 
 // === === === === === === Mixin Path End === === === === === ===

@@ -1,56 +1,41 @@
 package club.starry.example;
 
+import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.common.Mod;
-import cpw.mods.fml.common.event.FMLInitializationEvent;
-import cpw.mods.fml.common.event.FMLPostInitializationEvent;
 import cpw.mods.fml.common.event.FMLPreInitializationEvent;
-import cpw.mods.fml.common.event.FMLServerStartingEvent;
-import cpw.mods.fml.common.registry.GameRegistry;
-import net.minecraft.block.Block;
-import net.minecraft.block.material.Material;
-import net.minecraft.item.Item;
-import net.minecraft.launchwrapper.Launch;
-import net.minecraftforge.common.MinecraftForge;
+import cpw.mods.fml.common.eventhandler.SubscribeEvent;
+import net.manametal.oapi.api.core.M3ApiRegisterEvent;
+import net.manametal.oapi.api.core.common.M3Potion;
+import net.manametal.oapi.api.features.M3Register;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-@Mod(modid = ExampleMod.MODID, name = ExampleMod.NAME, useMetadata = true)
+/**
+ * NOTE：此处需要使用 before:m3oapi 抢先载入以便于注册事件。详见 {@link preInit}
+ *
+ * @see Event
+ */
+@Mod(modid = ExampleMod.MODID, name = ExampleMod.NAME, dependencies = "before:m3oapi")
 public class ExampleMod {
-    public static final String MODID = "examplemod";
-    public static final String NAME = "Example Mod";
-    public static final String VERSION = "0.0.1";
+  public static final String MODID = "examplemod";
+  public static final String NAME = "Example Mod";
+  public static final String VERSION = "0.0.1";
+  public static final Logger LOG = LogManager.getLogger(NAME);
 
-    public static final Logger LOG = LogManager.getLogger(NAME);
+  public static final M3Potion PINEAPPLE = new M3Potion("pineapple", "textures/effect/pineapple.png");
 
-    @Mod.Instance(MODID)
-    public static ExampleMod INSTANCE;
+  @Mod.EventHandler
+  public void preInit(final FMLPreInitializationEvent event) {
+    FMLCommonHandler.instance().bus().register(new Event());
+  }
 
-    public boolean obfuscated;
-
-    public static Config CONFIG_BEAN;
-
-    public static final Item EXAMPLE_ITEM = new Item();
-    public static final Block EXAMPLE_BLOCK = new Block(Material.rock) {};
-
-    @Mod.EventHandler
-    public void preInit(FMLPreInitializationEvent event) {
-        CONFIG_BEAN = new Config();
-        INSTANCE = this;
-        MinecraftForge.EVENT_BUS.register(this);
+  public static class Event {
+    /**
+     * 当事件开始，这里就可以开始注册我们需要向 M3 提交的内容了。
+     */
+    @SubscribeEvent
+    public void onApiSetup(final M3ApiRegisterEvent.Start event) {
+      M3Register.registerPotion(PINEAPPLE);
     }
-
-    @Mod.EventHandler
-    public void commonInit(FMLInitializationEvent event) {
-        GameRegistry.registerItem(EXAMPLE_ITEM, "example_item", MODID);
-        GameRegistry.registerBlock(EXAMPLE_BLOCK, "example_block");
-    }
-
-    @Mod.EventHandler
-    public void postInit(FMLPostInitializationEvent event) {
-        this.obfuscated = !(Boolean)Launch.blackboard.get("fml.deobfuscatedEnvironment");
-    }
-
-    @Mod.EventHandler
-    public void onServerStartingEvent(FMLServerStartingEvent event) {
-    }
+  }
 }
